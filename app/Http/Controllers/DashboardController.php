@@ -20,7 +20,7 @@ class DashboardController extends Controller
         $startDate = Carbon::now()->subDays($dateRange);
         $endDate = Carbon::now();
         
-        // Production Lines Summary
+        // Production Lines Summary with Jumbo Roll Tracking
         $productionLines = ProductionLine::withCount(['productionRecords as total_records'])
             ->get()
             ->map(function ($line) use ($startDate, $endDate) {
@@ -33,6 +33,23 @@ class DashboardController extends Controller
                 $line->recent_actual = $recentProduction->sum('actual_quantity');
                 $line->recent_efficiency = $line->getCurrentEfficiency();
                 $line->available_capacity = $line->getAvailableCapacity(Carbon::today());
+                
+                // Jumbo roll production metrics
+                $line->total_jumbo_rolls = $recentProduction->sum('jumbo_rolls_produced');
+                $line->total_weight_kg = $recentProduction->sum('total_weight_kg');
+                $line->avg_roll_weight = $recentProduction->avg('average_roll_weight_kg') ?: 0;
+                $line->quality_rolls = $recentProduction->sum('grade_a_rolls') + $recentProduction->sum('grade_b_rolls');
+                $line->rejected_rolls = $recentProduction->sum('rejected_rolls');
+                $line->material_consumed = $recentProduction->sum('raw_material_consumed_kg');
+                $line->material_efficiency = $recentProduction->avg('material_efficiency_percentage') ?: 0;
+                $line->downtime_minutes = $recentProduction->sum('downtime_minutes');
+                
+                // Today's specific metrics
+                $todayProduction = $line->productionRecords()
+                    ->where('production_date', Carbon::today())
+                    ->get();
+                $line->today_jumbo_rolls = $todayProduction->sum('jumbo_rolls_produced');
+                $line->today_weight = $todayProduction->sum('total_weight_kg');
                 
                 return $line;
             });
@@ -119,7 +136,7 @@ class DashboardController extends Controller
             }
         }
         
-        // Overall KPIs
+        // Overall KPIs including Jumbo Roll metrics
         $kpis = [
             'total_capacity' => $productionLines->sum('capacity_per_day'),
             'avg_efficiency' => $productionLines->avg('recent_efficiency'),
@@ -127,8 +144,36 @@ class DashboardController extends Controller
                                                         ->sum('actual_quantity'),
             'revenue_this_month' => Order::where('status', 'completed')
                                         ->whereMonth('created_at', Carbon::now()->month)
-                                        ->sum('total_amount')
+                                        ->sum('total_amount'),
+            // Jumbo Roll KPIs
+            'total_jumbo_rolls_today' => ProductionRecord::where('production_date', Carbon::today())
+                                                        ->sum('jumbo_rolls_produced'),
+            'total_weight_today' => ProductionRecord::where('production_date', Carbon::today())
+                                                    ->sum('total_weight_kg'),
+            'avg_material_efficiency' => ProductionRecord::where('production_date', '>=', $startDate)
+                                                        ->avg('material_efficiency_percentage') ?: 0,
+            'total_quality_rolls' => ProductionRecord::where('production_date', '>=', $startDate)
+                                                    ->sum(DB::raw('grade_a_rolls + grade_b_rolls')),
+            'total_rejected_rolls' => ProductionRecord::where('production_date', '>=', $startDate)
+                                                    ->sum('rejected_rolls')
         ];
+        
+        // Calculate quality percentage
+        $totalRolls = $kpis['total_quality_rolls'] + $kpis['total_rejected_rolls'];
+        $kpis['quality_percentage'] = $totalRolls > 0 ? round(($kpis['total_quality_rolls'] / $totalRolls) * 100, 2) : 0;
+        
+        // Line-wise daily jumbo roll summary
+        $lineWiseJumboRolls = $productionLines->map(function($line) {
+            return [
+                'line_name' => $line->name,
+                'line_id' => $line->id,
+                'today_rolls' => $line->today_jumbo_rolls,
+                'today_weight' => $line->today_weight,
+                'efficiency' => $line->recent_efficiency,
+                'material_efficiency' => $line->material_efficiency,
+                'status' => $line->status
+            ];
+        });
         
         return view('dashboard', compact(
             'productionLines',
@@ -138,7 +183,8 @@ class DashboardController extends Controller
             'materialsStatus',
             'alerts',
             'kpis',
-            'dateRange'
+            'dateRange',
+            'lineWiseJumboRolls'
         ));
     }
     

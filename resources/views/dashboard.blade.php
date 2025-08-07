@@ -22,16 +22,16 @@
     </div>
 </div>
 
-<!-- KPI Cards -->
+<!-- Enhanced KPI Cards with Jumbo Roll Tracking -->
 <div class="row mb-4">
     <div class="col-md-3 mb-3">
         <div class="card card-stats">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <h5 class="card-title text-white">Total Capacity</h5>
-                        <h2 class="text-white mb-0">{{ number_format($kpis['total_capacity']) }}</h2>
-                        <small class="text-white-50">units/day</small>
+                        <h5 class="card-title text-white">Today's Jumbo Rolls</h5>
+                        <h2 class="text-white mb-0">{{ number_format($kpis['total_jumbo_rolls_today']) }}</h2>
+                        <small class="text-white-50">rolls produced</small>
                     </div>
                     <div class="align-self-center">
                         <i class="fas fa-industry fa-2x text-white-50"></i>
@@ -46,12 +46,12 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <h5 class="card-title text-white">Avg Efficiency</h5>
-                        <h2 class="text-white mb-0">{{ number_format($kpis['avg_efficiency'], 1) }}%</h2>
-                        <small class="text-white-50">production lines</small>
+                        <h5 class="card-title text-white">Today's Weight</h5>
+                        <h2 class="text-white mb-0">{{ number_format($kpis['total_weight_today'], 1) }}</h2>
+                        <small class="text-white-50">kg produced</small>
                     </div>
                     <div class="align-self-center">
-                        <i class="fas fa-chart-line fa-2x text-white-50"></i>
+                        <i class="fas fa-weight fa-2x text-white-50"></i>
                     </div>
                 </div>
             </div>
@@ -63,12 +63,12 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <h5 class="card-title text-white">Today's Output</h5>
-                        <h2 class="text-white mb-0">{{ number_format($kpis['total_production_today']) }}</h2>
-                        <small class="text-white-50">units produced</small>
+                        <h5 class="card-title text-white">Quality Rate</h5>
+                        <h2 class="text-white mb-0">{{ number_format($kpis['quality_percentage'], 1) }}%</h2>
+                        <small class="text-white-50">grade A & B rolls</small>
                     </div>
                     <div class="align-self-center">
-                        <i class="fas fa-boxes fa-2x text-white-50"></i>
+                        <i class="fas fa-medal fa-2x text-white-50"></i>
                     </div>
                 </div>
             </div>
@@ -80,12 +80,12 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <h5 class="card-title text-white">Monthly Revenue</h5>
-                        <h2 class="text-white mb-0">${{ number_format($kpis['revenue_this_month'], 0) }}</h2>
-                        <small class="text-white-50">completed orders</small>
+                        <h5 class="card-title text-white">Material Efficiency</h5>
+                        <h2 class="text-white mb-0">{{ number_format($kpis['avg_material_efficiency'], 1) }}%</h2>
+                        <small class="text-white-50">material usage</small>
                     </div>
                     <div class="align-self-center">
-                        <i class="fas fa-dollar-sign fa-2x text-white-50"></i>
+                        <i class="fas fa-recycle fa-2x text-white-50"></i>
                     </div>
                 </div>
             </div>
@@ -93,12 +93,12 @@
     </div>
 </div>
 
-<!-- Production Lines Status -->
+<!-- Enhanced Production Lines Status with Jumbo Roll Tracking -->
 <div class="row mb-4">
     <div class="col-12">
         <div class="card">
             <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Production Lines Status</h5>
+                <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Production Lines - Jumbo Roll Generation</h5>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -107,7 +107,11 @@
                         <div class="card production-line-card h-100">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h6 class="card-title mb-0">{{ $line->name }}</h6>
+                                    <h6 class="card-title mb-0">
+                                        <a href="{{ route('production-line.dashboard', $line->id) }}" class="text-decoration-none">
+                                            {{ $line->name }}
+                                        </a>
+                                    </h6>
                                     <span class="badge efficiency-badge 
                                         @if($line->recent_efficiency >= 90) bg-success
                                         @elseif($line->recent_efficiency >= 70) bg-warning
@@ -116,30 +120,63 @@
                                     </span>
                                 </div>
                                 
-                                <div class="row text-center">
-                                    <div class="col-4">
+                                <!-- Jumbo Roll Production Metrics -->
+                                <div class="row text-center mb-3">
+                                    <div class="col-6">
                                         <div class="border-end">
-                                            <h6 class="text-primary mb-0">{{ number_format($line->capacity_per_day) }}</h6>
-                                            <small class="text-muted">Capacity</small>
+                                            <h6 class="text-primary mb-0">{{ number_format($line->today_jumbo_rolls) }}</h6>
+                                            <small class="text-muted">Today's Rolls</small>
                                         </div>
                                     </div>
-                                    <div class="col-4">
-                                        <div class="border-end">
-                                            <h6 class="text-success mb-0">{{ number_format($line->recent_actual) }}</h6>
-                                            <small class="text-muted">Produced</small>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <h6 class="text-info mb-0">{{ number_format($line->available_capacity) }}</h6>
-                                        <small class="text-muted">Available</small>
+                                    <div class="col-6">
+                                        <h6 class="text-success mb-0">{{ number_format($line->today_weight, 1) }}</h6>
+                                        <small class="text-muted">Weight (kg)</small>
                                     </div>
                                 </div>
                                 
-                                <div class="progress mt-3" style="height: 8px;">
-                                    <div class="progress-bar" role="progressbar" 
-                                         style="width: {{ ($line->recent_actual / $line->capacity_per_day) * 100 }}%">
+                                <!-- Weight Progress Bar -->
+                                @php
+                                    $weightCapacity = $line->capacity_per_day * ($line->avg_roll_weight ?: 50); // Assume 50kg avg if no data
+                                    $weightProgress = $weightCapacity > 0 ? ($line->today_weight / $weightCapacity) * 100 : 0;
+                                @endphp
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <small class="text-muted">Weight Progress</small>
+                                        <small class="text-muted">{{ number_format($weightProgress, 1) }}%</small>
+                                    </div>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-success" style="width: {{ min(100, $weightProgress) }}%"></div>
                                     </div>
                                 </div>
+                                
+                                <!-- Quality & Material Efficiency -->
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        @php
+                                            $totalRolls = $line->quality_rolls + $line->rejected_rolls;
+                                            $qualityPercentage = $totalRolls > 0 ? ($line->quality_rolls / $totalRolls) * 100 : 0;
+                                        @endphp
+                                        <small class="text-muted">Quality</small>
+                                        <div class="fw-bold text-{{ $qualityPercentage >= 95 ? 'success' : ($qualityPercentage >= 90 ? 'warning' : 'danger') }}">
+                                            {{ number_format($qualityPercentage, 1) }}%
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Material Eff.</small>
+                                        <div class="fw-bold text-{{ $line->material_efficiency >= 90 ? 'success' : ($line->material_efficiency >= 80 ? 'warning' : 'danger') }}">
+                                            {{ number_format($line->material_efficiency, 1) }}%
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                @if($line->downtime_minutes > 0)
+                                <div class="mt-2">
+                                    <small class="text-warning">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        Downtime: {{ $line->downtime_minutes }} min
+                                    </small>
+                                </div>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -150,13 +187,13 @@
     </div>
 </div>
 
-<!-- Charts Row -->
+<!-- Enhanced Charts Row with Line-wise Jumbo Roll Summary -->
 <div class="row mb-4">
     <!-- Daily Production Chart -->
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Daily Production Trend</h5>
+                <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Daily Jumbo Roll & Weight Production</h5>
             </div>
             <div class="card-body">
                 <div class="chart-container">
@@ -166,41 +203,48 @@
         </div>
     </div>
     
-    <!-- Today's Shift Performance -->
+    <!-- Line-wise Daily Summary -->
     <div class="col-md-4">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Today's Shift Performance</h5>
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Line-wise Daily Summary</h5>
             </div>
             <div class="card-body">
-                @if($todayShiftPerformance->isNotEmpty())
-                    @foreach($todayShiftPerformance as $shift)
+                @if($lineWiseJumboRolls->isNotEmpty())
+                    @foreach($lineWiseJumboRolls as $lineData)
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold">{{ $shift['shift_name'] }}</span>
-                            <span class="badge bg-{{ $shift['efficiency'] >= 90 ? 'success' : ($shift['efficiency'] >= 70 ? 'warning' : 'danger') }}">
-                                {{ number_format($shift['efficiency'], 1) }}%
+                            <a href="{{ route('production-line.dashboard', $lineData['line_id']) }}" class="fw-bold text-decoration-none">
+                                {{ $lineData['line_name'] }}
+                            </a>
+                            <span class="badge bg-{{ $lineData['status'] == 'active' ? 'success' : 'secondary' }}">
+                                {{ ucfirst($lineData['status']) }}
                             </span>
                         </div>
                         <div class="row text-center">
                             <div class="col-4">
-                                <small class="text-muted">Planned</small>
-                                <div class="fw-bold text-primary">{{ number_format($shift['planned']) }}</div>
+                                <small class="text-muted">Rolls</small>
+                                <div class="fw-bold text-primary">{{ number_format($lineData['today_rolls']) }}</div>
                             </div>
                             <div class="col-4">
-                                <small class="text-muted">Actual</small>
-                                <div class="fw-bold text-success">{{ number_format($shift['actual']) }}</div>
+                                <small class="text-muted">Weight</small>
+                                <div class="fw-bold text-success">{{ number_format($lineData['today_weight'], 1) }} kg</div>
                             </div>
                             <div class="col-4">
                                 <small class="text-muted">Efficiency</small>
-                                <div class="fw-bold">{{ number_format($shift['efficiency'], 1) }}%</div>
+                                <div class="fw-bold text-{{ $lineData['efficiency'] >= 90 ? 'success' : ($lineData['efficiency'] >= 70 ? 'warning' : 'danger') }}">
+                                    {{ number_format($lineData['efficiency'], 1) }}%
+                                </div>
                             </div>
+                        </div>
+                        <div class="progress mt-2" style="height: 4px;">
+                            <div class="progress-bar bg-primary" style="width: {{ $lineData['efficiency'] }}%"></div>
                         </div>
                         <hr>
                     </div>
                     @endforeach
                 @else
-                    <p class="text-muted text-center">No production data for today</p>
+                    <p class="text-muted text-center">No production lines available</p>
                 @endif
             </div>
         </div>
